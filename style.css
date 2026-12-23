@@ -62,7 +62,7 @@ summary{cursor:pointer;min-height:32px}ul{margin:4px 0 0;padding-left:20px}li{ma
 #board::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;--k:linear-gradient(#111,#111);background:var(--k) 33.33% 0/4px 100%,var(--k) 66.67% 0/4px 100%,var(--k) 0 33.33%/100% 4px,var(--k) 0 66.67%/100% 4px;background-repeat:no-repeat}
 .c{position:relative;background:#fff;color:#111;border:0 solid #8b8b8b;border-width:0 1px 1px 0;border-radius:0;padding:0;min-height:0;font-size:clamp(20px,5.600vw,30px);font-weight:600;line-height:1}
 .c.mine{color:var(--green)}
-.c.peer{background:#eff3f6}.c.same{background:#ffe58a}.c.sel{background:var(--acc);outline:3px solid var(--red);outline-offset:-3px;z-index:2}
+.c.sel{background:var(--acc);outline:3px solid var(--red);outline-offset:-3px;z-index:2}
 .c.bad{background:#e0243f!important;color:#fff;animation:shake .35s}.c.pop{animation:pop .35s}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @keyframes pop{50%{transform:scale(1.250)}}

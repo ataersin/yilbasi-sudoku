@@ -187,11 +187,11 @@ const bot={chat(){const s=S;setTimeout(()=>S===s&&hear([...EMO,...SAY][Math.rand
 for(let i=0;i<81;i++){const c=document.createElement('button');c.className='c';c.onclick=()=>{if(view==='game'&&!(rev&&now()-rev<REV)){sel=i;drawBoard()}};$('board').append(c)}
 function drawBoard(){
   const G=S?.G;if(!G)return;const flip=rev&&now()-rev<REV,b=flip?(oppIn()?opp.b:'0'.repeat(81)):G.b;
-  const sv=!flip&&sel>=0?(+G.p[sel]||G.b[sel]):0,hide=now()<G.st;
+  const hide=now()<G.st;
   [...$('board').children].forEach((c,i)=>{
     const g=+G.p[i],v=hide?0:g||+b[i];let k='c';
     if(g)k+=' given';else if(v)k+=' mine';
-    if(!flip&&sel>=0){if(i===sel)k+=' sel';else if(sv&&v===sv)k+=' same';else if(Sudoku.peers[sel].includes(i))k+=' peer'}
+    if(!flip&&i===sel)k+=' sel';
     c.className=k;
     const nt=G.notes[i];
     if(v||flip||!nt||hide)c.textContent=v||'';else c.innerHTML='<small>'+[1,2,3,4,5,6,7,8,9].map(d=>`<span>${nt>>d&1?d:'&nbsp;'}</span>`).join('')+'</small>';
