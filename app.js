@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i),now=()=>Date.now();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const DIFF=['Kolay','Orta','Zor','Uzman'],TURN=[[60,'1 dk'],[180,'3 dk'],[300,'5 dk']],AV=['Geyik','Penguen','Kardan adam','Kurabiye'];
-const REV=3000,COUNT=4000,ICE=15000,STKT=3000;
+const REV=1500,COUNT=4000,ICE=15000,STKT=3000;
 const rnd=(a,b)=>(a+Math.random()*(b-a))*1000;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('ys-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ys-'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('ys-'+k)}catch{}}};
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return(s/60|0)+':'+String(s%60).padStart(2,'0')};
