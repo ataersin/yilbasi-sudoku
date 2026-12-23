@@ -157,3 +157,5 @@ dialog{border:0;border-radius:20px;padding:22px;max-width:340px;color:var(--cink
 #pick .x{width:100%;margin-top:8px;background:var(--btn);font-size:15px}
 #tools{grid-template-columns:.8fr .7fr 1.200fr 1.300fr .8fr}#tools button{font-size:14px}
 #tools #bStk.rdy{background:#ffd84d;box-shadow:0 0 0 3px #fff,0 0 16px #ffd84d}
+#rules{background:var(--soft);border-radius:14px;padding:12px 14px}#rules h2{margin:0 0 4px}#rules ul{margin:0;padding-left:20px;display:grid;gap:5px;font-size:15px}
+#rdy{margin:0;text-align:center;font-weight:800;font-size:15px;min-height:20px}

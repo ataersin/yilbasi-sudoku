@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -63,15 +63,16 @@
     </div>
     <div id="duo"></div>
     <fieldset class="seg" id="lDiff"><legend>Zorluk</legend></fieldset>
-    <fieldset class="seg" id="lTurn"><legend>Her hamle için süre</legend></fieldset>
+    <div id="rules"><h2>Kurallar</h2><ul>
+      <li>İkiniz de aynı sudokuyu çözersiniz. Tahtayı ilk doğru bitiren kazanır.</li>
+      <li>Süre sınırı yok. Yarış çubuğunda herkesin kaç hücresinin dolu olduğu görünür (başta verilenler dahil).</li>
+      <li>Doğru mu yanlış mı, kimse söylemez. Bitirmek için hepsi doğru olmalı.</li>
+      <li>Bir satırı ya da sütunu doldurunca güzel bir ses gelir.</li>
+      <li><b>Dondur:</b> Oyun sırasında ara sıra rastgele gelir. Basınca rakibin 15 saniye donar, ekranında soğuk rüzgar eser.</li>
+      <li><b>Çıkartma:</b> O da ara sıra rastgele gelir. Rakibinin ekranına 3 saniyeliğine dans eden kedi, geyik ya da gülen Noel Baba gönderirsin.</li>
+      <li><b>Reverse:</b> Ara sıra, öndeki oyuncunun ekranı 3 saniyeliğine rakibinkiyle yer değiştirir.</li></ul></div>
+    <p id="rdy"></p>
     <button id="bStart" class="main" disabled>Rakip bekleniyor</button>
-    <details><summary>Kurallar</summary><ul>
-      <li>İkiniz de aynı sudokuyu çözersiniz, önce bitiren kazanır.</li>
-      <li>Her yeni sayı için süren var. Doğru sayı bulunca süre baştan başlar.</li>
-      <li><b>Reverse:</b> Önde olan oyuncu süresini doldurursa ekranlar 3 saniyeliğine yer değiştirir. Rakibinin bulduklarını aklında tut!</li>
-      <li><b>Dondur:</b> Bir sayı bulduktan sonraki 30 saniye içinde 3 sayıya ulaşırsan rakibini 15 saniye dondurabilirsin.</li>
-      <li><b>Çıkartma:</b> 3 sayıyı 1 dakika içinde bulursan rakibinin ekranına 3 saniyelik dans eden kedi, geyik ya da gülen Noel Baba gönderebilirsin.</li>
-      <li>Yanlış sayı yazmak serbest, kimse uyarmaz. Bitirmek için hepsi doğru olmalı.</li></ul></details>
   </div>
 </section>
 
@@ -108,9 +109,9 @@
 </aside>
 <div id="toast" aria-hidden="true"></div>
 <dialog id="dlg"><p id="dTxt"></p><div class="row2"><button id="dYes" class="btn main">Evet</button><button id="dNo" class="btn">Vazgeç</button></div></dialog>
-<script src="sudoku.js?v=5"></script>
-<script src="net.js?v=5"></script>
-<script src="stickers.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="sudoku.js?v=6"></script>
+<script src="net.js?v=6"></script>
+<script src="stickers.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

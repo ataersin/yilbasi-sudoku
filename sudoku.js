@@ -19,13 +19,15 @@ const Sudoku=(()=>{
     })();
     return n;
   }
-  // 0: tekliler yeter, 1: ikili / kilitli aday gerekir, 2: daha zoru gerekir
+  // 0: tekliler yeter, 1: ikili / kilitli aday gerekir, 2: gizli ikili, üçlü, X-wing gerekir, 3: tahmin etmeden çözülmüyor
+  const rows=units.slice(0,9),cols=units.slice(9,18);
   function grade(p){
     const g=p.slice(),c=Array(81).fill(1022);let lvl=0;
     const put=(i,d)=>{g[i]=d;c[i]=0;for(const j of peers[i])c[j]&=~(1<<d)};
     p.forEach((d,i)=>d&&put(i,d));
     for(;;){
       if(!g.includes(0))return lvl;
+      if(g.some((v,i)=>!v&&!c[i]))return 3;
       let hit=false;
       for(let i=0;i<81;i++)if(!g[i]&&bits(c[i])===1){put(i,Math.log2(c[i]));hit=true}
       for(const u of units)for(let d=1;d<10;d++){const s=u.filter(i=>c[i]>>d&1);if(s.length===1){put(s[0],d);hit=true}}
@@ -35,8 +37,21 @@ const Sudoku=(()=>{
         for(const i of u)if(bits(c[i])===2){const s=u.filter(j=>c[j]===c[i]);if(s.length===2)cut(u.filter(j=>!s.includes(j)),c[i])}
         for(let d=1;d<10;d++){const s=u.filter(i=>c[i]>>d&1);if(s.length>1&&s.length<4)for(const v of units)if(v!==u&&s.every(i=>v.includes(i)))cut(v.filter(i=>!s.includes(i)),1<<d)}
       }
-      if(!hit)return 2;
-      lvl=1;
+      if(hit){lvl=Math.max(lvl,1);continue}
+      for(const u of units){
+        // gizli ikili
+        const pos=[];for(let d=1;d<10;d++)pos[d]=u.filter(i=>c[i]>>d&1);
+        for(let a=1;a<10;a++)for(let b=a+1;b<10;b++)if(pos[a].length===2&&pos[b].length===2&&pos[a][0]===pos[b][0]&&pos[a][1]===pos[b][1]){const m=(1<<a)|(1<<b);for(const i of pos[a])if(c[i]&~m){c[i]&=m;hit=true}}
+        // çıplak üçlü
+        const e=u.filter(i=>c[i]&&bits(c[i])<=3);
+        for(let x=0;x<e.length;x++)for(let y=x+1;y<e.length;y++)for(let z=y+1;z<e.length;z++){const m=c[e[x]]|c[e[y]]|c[e[z]];if(bits(m)===3)cut(u.filter(i=>i!==e[x]&&i!==e[y]&&i!==e[z]),m)}
+      }
+      // X-wing
+      for(const [A,Bs,k] of [[rows,cols,C],[cols,rows,R]])for(let d=1;d<10;d++){const m=1<<d,L=A.map(u=>u.filter(i=>c[i]&m));
+        for(let x=0;x<9;x++)if(L[x].length===2)for(let y=x+1;y<9;y++)if(L[y].length===2&&k(L[x][0])===k(L[y][0])&&k(L[x][1])===k(L[y][1]))
+          for(const q of [k(L[x][0]),k(L[x][1])])cut(Bs[q].filter(i=>!L[x].includes(i)&&!L[y].includes(i)),m)}
+      if(!hit)return 3;
+      lvl=2;
     }
   }
   const LV=[[42,0],[33,0],[27,1],[22,2]];   // [ipucu sayısı alt sınırı, teknik düzeyi]

@@ -2,7 +2,8 @@
 const $=i=>document.getElementById(i),now=()=>Date.now();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const DIFF=['Kolay','Orta','Zor','Uzman'],TURN=[[60,'1 dk'],[180,'3 dk'],[300,'5 dk']],AV=['Geyik','Penguen','Kardan adam','Kurabiye'];
-const REV=3000,COUNT=4000,ICE=15000,HOT=60000,FAST=30000,STKT=3000;
+const REV=3000,COUNT=4000,ICE=15000,STKT=3000;
+const rnd=(a,b)=>(a+Math.random()*(b-a))*1000;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('ys-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('ys-'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('ys-'+k)}catch{}}};
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return(s/60|0)+':'+String(s%60).padStart(2,'0')};
 const face=(a,c='')=>`<svg class="${c}" aria-hidden="true"><use href="#a${a}"/></svg>`;
@@ -14,7 +15,7 @@ const saveMe=()=>store.set('me',me);
 let S=null;      // oturum: {code,role,id,solo,diff,turn,hid,G,want}
 // G (oyun): {gid,p,diff,turn,st,b,notes,n,err,seq,dl,last,fast,revs,fin,quit,res}
 let net=null,opp=null,oppAt=0,oppDl=0,oppK=0,sol=null,sel=-1,noteOn=false,rev=0,revSeen=new Set,lastRev='',peerSeq=0,view='home',backTo='home',joinAt=0,lastCount=9,wasOff=false,msgTill=0;
-const total=()=>[...S.G.p].filter(c=>c==='0').length;
+const total=()=>81;
 const live=()=>S&&S.G&&!S.G.res;
 const oppOn=()=>opp&&now()-oppAt<9000;
 const oppIn=()=>opp&&S.G&&opp.gi===S.G.gid;
@@ -26,7 +27,11 @@ function ask(t,yes){$('dTxt').textContent=t;$('dlg').showModal();$('dYes').oncli
 
 /* ---------- ses ---------- */
 let ac;const tone=(f,t=0,d=.15,type='sine')=>{if(!me.snd)return;try{ac??=new AudioContext;if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.12,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}catch{}};
-const sfx={ice(){[2093,1760,1397,1175].forEach((f,i)=>tone(f,i*.06,.4))},ok(){tone(1047);tone(1568,.08,.3)},bad(){tone(150,0,.25,'square');navigator.vibrate?.(120)},rev(){[880,740,622,523].forEach((f,i)=>tone(f,i*.09,.2,'triangle'));navigator.vibrate?.([80,60,80])},tick(){tone(660,0,.1)},
+const sfx={wind(){if(!me.snd)return;try{ac??=new AudioContext;if(ac.state==='suspended')ac.resume();const d=2.6,s=ac.currentTime,n=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),x=n.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;
+    const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=n;f.type='bandpass';f.Q.value=6;f.frequency.setValueAtTime(300,s);f.frequency.exponentialRampToValueAtTime(1400,s+.9);f.frequency.exponentialRampToValueAtTime(500,s+1.700);f.frequency.exponentialRampToValueAtTime(1100,s+d);
+    g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(.5,s+.5);g.gain.setValueAtTime(.5,s+1.900);g.gain.exponentialRampToValueAtTime(.001,s+d);src.connect(f).connect(g).connect(ac.destination);src.start(s);src.stop(s+d)}catch{}},
+  line(){[784,988,1175,1568].forEach((f,i)=>tone(f,i*.08,.35,'triangle'));tone(2093,.32,.5)},
+  ice(){[2093,1760,1397,1175].forEach((f,i)=>tone(f,i*.06,.4))},ok(){tone(1047);tone(1568,.08,.3)},bad(){tone(150,0,.25,'square');navigator.vibrate?.(120)},rev(){[880,740,622,523].forEach((f,i)=>tone(f,i*.09,.2,'triangle'));navigator.vibrate?.([80,60,80])},tick(){tone(660,0,.1)},
   win(){[659,659,659,0,659,659,659,0,659,784,523,587,659].forEach((f,i)=>f&&tone(f,i*.15,.22,'triangle'))},lose(){[523,466,392].forEach((f,i)=>tone(f,i*.2,.3))}};
 
 /* ---------- oturum ---------- */
@@ -65,9 +70,9 @@ function netText(){
 let k=0;
 function push(x){
   if(!S||S.solo||!net)return;const G=S.G;k=Math.max(k+1,now());
-  const m={id:S.id,k,r:S.role,name:me.name,av:me.av,w:S.want||'',ps:peerSeq,c:S.chat.filter(c=>c.me).slice(-6).map(c=>[c.n,c.t]),...x};
-  if(S.role==='h'){m.h=S.hid||'';m.d=S.diff;m.t=S.turn;m.g=G?{gid:G.gid,p:G.p,d:G.diff,t:G.turn}:null}
-  if(G)Object.assign(m,{gi:G.gid,el:now()-G.st,b:G.b.join(''),n:G.n,e:G.err,s:G.seq,l:G.dl-now(),f:G.fin||0,q:G.quit?1:0,z:G.zs||0,za:now()-(G.zt||0),y:G.ys||0,yw:G.yw||'',ya:now()-(G.yt||0),fs:G.fast||0,rv:G.revs,x:lastRev&&now()-rev<REV?lastRev:'',xa:now()-rev});
+  const m={id:S.id,k,r:S.role,name:me.name,av:me.av,w:S.want||'',rd:S.rd?1:0,c:S.chat.filter(c=>c.me).slice(-6).map(c=>[c.n,c.t]),...x};
+  if(S.role==='h'){m.h=S.hid||'';m.d=S.diff;m.g=G?{gid:G.gid,p:G.p,d:G.diff}:null}
+  if(G)Object.assign(m,{gi:G.gid,el:now()-G.st,b:G.b.join(''),n:G.n,e:G.err,f:G.fin||0,q:G.quit?1:0,z:G.zs||0,za:now()-(G.zt||0),y:G.ys||0,yw:G.yw||'',ya:now()-(G.yt||0),fs:G.fast||0,rv:G.revs,x:lastRev&&now()-rev<REV?lastRev:'',xa:now()-rev});
   net.send(m);
 }
 const num=(v,d=0)=>Number.isFinite(v)?v:d;
@@ -84,12 +89,12 @@ function recv(m){
   }
   if(!(m.k>oppK))return;oppK=m.k;
   const first=!opp;
-  opp={name:String(m.name||'Rakip').slice(0,14),av:[0,1,2,3].includes(m.av)?m.av:1,gi:String(m.gi||''),b:/^[0-9]{81}$/.test(m.b)?m.b:'0'.repeat(81),n:num(m.n),e:num(m.e),s:num(m.s),f:num(m.f),q:!!m.q,fs:num(m.fs),rv:num(m.rv),w:String(m.w||''),bye:!!m.bye};
+  opp={name:String(m.name||'Rakip').slice(0,14),av:[0,1,2,3].includes(m.av)?m.av:1,gi:String(m.gi||''),b:/^[0-9]{81}$/.test(m.b)?m.b:'0'.repeat(81),n:num(m.n),e:num(m.e),s:num(m.s),f:num(m.f),q:!!m.q,fs:num(m.fs),rv:num(m.rv),w:String(m.w||''),rd:!!m.rd,bye:!!m.bye};
   oppAt=now();
   if(Array.isArray(m.c))for(const c of m.c.slice(-6))if(Array.isArray(c)&&num(c[0])>S.cs&&typeof c[1]==='string'){S.cs=c[0];hear(c[1].slice(0,120))}
   if(S.role==='g'){
-    S.diff=DIFF[m.d]?m.d:1;S.turn=num(m.t,300);
-    if(m.g&&/^[0-9]{81}$/.test(m.g.p)&&(!S.G||S.G.gid!==m.g.gid)){begin(m.g.p,DIFF[m.g.d]?m.g.d:1,num(m.g.t,300),String(m.g.gid),now()-num(m.el));return}
+    S.diff=DIFF[m.d]?m.d:1;
+    if(m.g&&/^[0-9]{81}$/.test(m.g.p)&&(!S.G||S.G.gid!==m.g.gid)){begin(m.g.p,DIFF[m.g.d]?m.g.d:1,String(m.g.gid),now()-num(m.el));return}
     if(!m.g&&S.G){if(live())end('draw','none');S.G=null;S.want='';openLobby()}
   }
   if(opp.bye){oppAt=0;
@@ -97,9 +102,6 @@ function recv(m){
     if(S.role==='h')S.hid='';else S.hostId='';
     if(view==='lobby')opp=null;save()}
   if(oppIn()){
-    oppDl=now()+num(m.l);peerSeq=Math.max(peerSeq,opp.s);
-    const G=S.G;
-    if(live()&&num(m.ps)>G.seq){G.seq=m.ps;G.dl=now()+G.turn*1000}
     if(live()&&m.x&&num(m.xa)<REV)startRev(String(m.x),num(m.xa));
     if(live()&&num(m.z)>(S.G.zr||0)){S.G.zr=m.z;if(num(m.za,ICE)<ICE)freeze(ICE-num(m.za))}
     if(live()&&num(m.y)>(S.G.yr||0)){S.G.yr=m.y;if(num(m.ya,STKT)<STKT)gotSticker(String(m.yw),STKT-num(m.ya))}
@@ -109,6 +111,7 @@ function recv(m){
   if(view==='end')drawEnd();
   if(first)push();
   if(S.role==='h'&&S.G&&S.G.res&&S.want===S.G.gid&&opp.w===S.G.gid)startGame();
+  if(S.role==='h'&&view==='lobby'&&!S.G&&S.rd&&opp.rd&&oppOn())kick();
 }
 function judge(){
   const G=S.G,o=oppIn()?opp:null;if(!G)return;
@@ -121,9 +124,11 @@ function judge(){
 }
 
 /* ---------- oyun ---------- */
-function startGame(){begin(Sudoku.make(S.diff),S.diff,S.turn,rid(8),now()+COUNT)}
-function begin(p,diff,turn,gid,st){
-  S.G={gid,p,diff,turn,st,b:Array(81).fill(0),notes:Array(81).fill(0),n:0,err:0,seq:0,dl:Math.max(st,now())+turn*1000,last:st,fast:0,revs:0,fin:0,quit:false,res:'',why:''};
+let kicking=false;function kick(){if(kicking)return;kicking=true;$('bStart').disabled=true;$('bStart').textContent='Bulmaca hazırlanıyor…';setTimeout(()=>{kicking=false;if(S&&view==='lobby'&&!S.G)startGame()},30)}
+function startGame(){begin(Sudoku.make(S.diff),S.diff,rid(8),now()+COUNT)}
+function begin(p,diff,gid,st){
+  const n0=[...p].filter(c=>c!=='0').length,b0=Math.max(st,now());
+  S.G={gid,p,diff,st,b:Array(81).fill(0),notes:Array(81).fill(0),n:n0,err:0,last:st,fast:0,revs:0,rn:0,fin:0,quit:false,res:'',why:'',gAt:b0+rnd(60,150),rAt:b0+rnd(100,200)};
   S.want='';sol=Sudoku.solution(p);rev=0;lastRev='';peerSeq=0;revSeen.clear();sel=-1;lastCount=9;
   if(S.solo)bot.start();
   save();push();openGame();
@@ -136,20 +141,22 @@ function play(d){
   const G=S?.G;if(!G||blocked()||sel<0||+G.p[sel])return;
   if(noteOn){if(!G.b[sel]){G.notes[sel]^=1<<d;drawBoard();save()}return}
   if(G.b[sel]===d)return;
-  // Yanlış sayı da yazılır; kimse uyarmaz. Sadece doğrular sayılır.
-  G.ok??=Array(81).fill(0);G.b[sel]=d;G.notes[sel]=0;for(const j of Sudoku.peers[sel])G.notes[j]&=~(1<<d);
-  if(sol[sel]!==d)G.err++;
-  else if(!G.ok[sel]){G.ok[sel]=1;const t=now()-G.last;G.fast=G.fast?Math.min(G.fast,t):t;G.last=now();G.seq++;heat();G.dl=now()+G.turn*1000}
-  count();sfx.ok();drawBoard();$('board').children[sel].classList.add('pop');drawKeys();save();push();judge();
+  // Doğru da yanlış da sessizce yazılır; kimse söylemez.
+  const was=G.b[sel];G.b[sel]=d;G.notes[sel]=0;for(const j of Sudoku.peers[sel])G.notes[j]&=~(1<<d);
+  if(sol[sel]!==d)G.err++;else{const t=now()-G.last;G.fast=G.fast?Math.min(G.fast,t):t;G.last=now()}
+  if(!was&&full(sel))sfx.line();
+  count();drawBoard();$('board').children[sel].classList.add('pop');drawKeys();save();push();judge();
 }
-function count(){const G=S.G;G.n=G.b.filter((v,i)=>v&&v===sol[i]).length;if(G.n===total()&&!G.fin)G.fin=now()-G.st}
-// 3 sayı: ilki ile üçüncüsü arası 30 sn içindeyse dondurma, 1 dk içindeyse çıkartma hakkı (her birinden en fazla bir tane birikir)
-const hot=()=>(S.G.hits||[]).filter(t=>now()-t<HOT);
-function heat(){const G=S.G;G.hits=[...hot(),now()];if(G.hits.length<3)return;
-  const fast=now()-G.hits[G.hits.length-3]<=FAST;
-  if(fast&&!G.ch){G.hits=[];G.ch=1;tone(1319,.2,.3);say('30 saniyede 3 sayı! Dondurma hakkı kazandın','rev',4000)}
-  else if(!G.sk){G.hits=[];G.sk=1;tone(1175,.2,.3);say('Çıkartma hakkı kazandın! Rakibine bir sürpriz gönder','rev',4000)}
-  else G.hits=G.hits.slice(-2)}
+// yeni dolan satır ya da sütun var mı
+function full(i){const G=S.G,f=j=>+G.p[j]||G.b[j];let r=true,c=true;for(let k=0;k<9;k++){if(!f((i/9|0)*9+k))r=false;if(!f(k*9+i%9))c=false}return r||c}
+function count(){const G=S.G;G.n=G.b.filter((v,i)=>v||+G.p[i]).length;
+  if(!G.fin&&G.b.every((v,i)=>+G.p[i]||v===sol[i]))G.fin=now()-G.st;
+  else if(G.n===81&&!G.fin)say('Tahta doldu ama bir yerde yanlış var. Bul bakalım!','rev',5000)}
+// Dondurma ve çıkartma hakkı oyun sırasında ara sıra rastgele gelir.
+function gift(){const G=S.G,t=now();if(t<G.gAt)return;G.gAt=t+rnd(90,200);
+  const can=[!G.ch&&'ch',!G.sk&&'sk'].filter(Boolean);if(!can.length)return;
+  const w=can[Math.random()*can.length|0];G[w]=1;tone(1175,0,.15);tone(1568,.12,.3);
+  say(w==='ch'?'Sana dondurma hakkı geldi! İstediğin an rakibini dondur':'Sana çıkartma hakkı geldi! Rakibine bir sürpriz gönder','rev',4000);save()}
 function stkBtn(){const G=S.G;return G.sk&&oppIn()&&oppOn()&&live()}
 function pickOpen(on){$('pick').hidden=!on}
 function sendSticker(w){const G=S?.G;pickOpen(false);if(!G||!STK[w]||!stkBtn())return;
@@ -159,41 +166,35 @@ function gotSticker(w,ms=STKT){const x=STK[w];if(!x)return;const E=$('stk');E.in
   E.style.animation='none';E.offsetWidth;E.style.animation='';[784,988,1175,988].forEach((f,i)=>tone(f,i*.12,.15,'triangle'));navigator.vibrate?.([60,40,60]);clearTimeout(stkTo);stkTo=setTimeout(()=>E.hidden=true,ms)}
 const oppIced=()=>now()-(S.G.zt||0)<ICE;
 function throwIce(){const G=S?.G;if(!G||!G.ch||blocked()||!oppIn()||!oppOn()||oppIced())return;
-  G.ch=0;G.zs=(G.zs||0)+1;G.zt=now();sfx.ice();say(opp.name+' dondu!','',3000);if(S.solo){bot.next+=ICE;oppDl+=ICE}save();push();lanes()}
-function freeze(ms){const G=S.G;G.ice=now()+ms;G.dl+=ms;sfx.ice();navigator.vibrate?.([200,80,200]);save()}
+  G.ch=0;G.zs=(G.zs||0)+1;G.zt=now();sfx.ice();say(opp.name+' dondu!','',3000);if(S.solo)bot.next+=ICEsave();push();lanes()}
+function freeze(ms){const G=S.G;G.ice=now()+ms;sfx.wind();navigator.vibrate?.([200,80,200]);save()}
 function startRev(key,age=0){
   if(revSeen.has(key))return;revSeen.add(key);
-  const [who,s]=key.split(':');lastRev=key;rev=now()-age;S.G.revs++;
-  if(who===S.id&&+s>=S.G.seq){S.G.seq=+s+1;S.G.dl=now()+S.G.turn*1000}
-  if(who!==S.id){peerSeq=Math.max(peerSeq,+s+1);oppDl=now()+S.G.turn*1000}
+  lastRev=key;rev=now()-age;S.G.revs++;
   sfx.rev();drawBoard();$('bwrap').className='rev';say('','rev',REV);save();push();
 }
+// Reverse ara sıra rastgele açılır: o an önde olan kendi ekranını rakibiyle değiştirir.
 function clocks(){
-  const G=S.G,t=now();
-  if(t>=G.dl){
-    if(oppIn()&&G.n>opp.n)startRev(S.id+':'+G.seq);
-    else{G.seq++;G.dl=t+G.turn*1000;say(oppIn()&&G.n<opp.n?'Süren doldu, yeniden başladı. Geridesin, hızlan!':'Süren doldu. Önde olan yok, reverse açılmadı.','',5000);save();push()}
-  }
-  // Rakip önde ama telefonu uyuyorsa reverse'ü onun adına bu taraf başlatır.
-  if(oppIn()&&!opp.f&&t>oppDl+4000){const s=Math.max(peerSeq,opp.s);
-    if(opp.n>G.n)startRev((S.solo?'bot':oppId())+':'+s);else{peerSeq=s+1;oppDl=t+G.turn*1000}}
+  const G=S.G,t=now();if(t<G.rAt)return;G.rAt=t+rnd(120,240);
+  if(!oppIn()||G.fin||opp.f)return;
+  if(G.n>opp.n)startRev(S.id+':'+(++G.rn));else if(S.solo&&opp.n>G.n)startRev('bot:'+(++G.rn));
 }
 const oppId=()=>S.role==='h'?S.hid:S.hostId;
 function end(res,why){const G=S.G;G.res=res;G.why=why;G.el=G.fin||now()-G.st;S.want='';rev=0;record();save();push();(res==='win'?sfx.win:sfx.lose)();try{wl?.release()}catch{}finishView()}
 function record(){
   const G=S.G,a=store.get('log',[]).filter(r=>r.g!==G.gid);
-  a.push({g:G.gid,at:now(),vs:S.solo?'':opp?.name||'Rakip',solo:!!S.solo,d:G.diff,res:G.res,why:G.why,el:G.el,n:G.n,tot:total(),err:G.err,fast:G.fast,revs:G.revs,ices:G.zs||0,stk:G.ys||0});
+  a.push({g:G.gid,at:now(),vs:S.solo?'':opp?.name||'Rakip',solo:!!S.solo,d:G.diff,res:G.res,why:G.why,el:G.el,n:G.b.filter((v,i)=>v&&v===sol[i]).length,tot:[...G.p].filter(c=>c==='0').length,err:G.err,fast:G.fast,revs:G.revs,ices:G.zs||0,stk:G.ys||0});
   store.set('log',a.slice(-500));
 }
 
 /* ---------- alıştırma rakibi ---------- */
 const bot={chat(){const s=S;setTimeout(()=>S===s&&hear([...EMO,...SAY][Math.random()*(EMO.length+SAY.length)|0]),900)},
-  start(){const G=S.G;this.b=Array(81).fill(0);this.n=0;this.s=0;this.dl=G.dl;this.next=G.st+this.gap();this.o={gi:G.gid,f:0,fs:0};opp={name:'Kardan Bot',av:me.av===2?1:2,...this.view()};oppDl=G.dl;oppAt=now()},
+  start(){const G=S.G;this.b=Array(81).fill(0);this.n=[...G.p].filter(c=>c!=='0').length;this.s=0;this.next=G.st+this.gap();this.o={gi:G.gid,f:0,fs:0};opp={name:'Kardan Bot',av:me.av===2?1:2,...this.view()};oppAt=now()},
   gap:()=>[14,20,28,38][S.G.diff]*1000*(.5+Math.random()),
   view(){return{gi:S.G.gid,b:this.b.join(''),n:this.n,e:0,s:this.s,f:this.f||0,q:false,fs:this.fs||0,rv:S.G.revs,w:''}},
   tick(){const G=S.G;oppAt=now();if(now()<this.next)return;
-    const e=this.b.map((v,i)=>v||+G.p[i]?-1:i).filter(i=>i>=0);const i=e[Math.random()*e.length|0];this.b[i]=sol[i];this.n++;this.s=peerSeq+1;peerSeq=this.s;
-    const g=this.next-(this.prev||G.st);this.fs=this.fs?Math.min(this.fs,g):g;this.prev=this.next;this.next=now()+this.gap();if(Math.random()<.08&&now()>(G.ice||0)){freeze(ICE)}if(Math.random()<.2)bot.chat();if(Math.random()<.07)gotSticker(Object.keys(STK)[Math.random()*3|0]);oppDl=now()+G.turn*1000;
+    const e=this.b.map((v,i)=>v||+G.p[i]?-1:i).filter(i=>i>=0);const i=e[Math.random()*e.length|0];this.b[i]=sol[i];this.n++;
+    const g=this.next-(this.prev||G.st);this.fs=this.fs?Math.min(this.fs,g):g;this.prev=this.next;this.next=now()+this.gap();if(Math.random()<.05&&now()>(G.ice||0)){freeze(ICE)}if(Math.random()<.2)bot.chat();if(Math.random()<.05)gotSticker(Object.keys(STK)[Math.random()*3|0]);
     if(e.length===1)this.f=now()-G.st;Object.assign(opp,this.view());judge()}};
 
 /* ---------- çizim ---------- */
@@ -214,13 +215,13 @@ function drawBoard(){
 function drawKeys(){const G=S.G,cnt=Array(10).fill(9);for(let i=0;i<81;i++)cnt[+G.p[i]||G.b[i]]--;
   if(!$('keys').children.length)$('keys').innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}"></button>`).join('');
   [...$('keys').children].forEach((x,i)=>{x.innerHTML=`${i+1}<small>${Math.max(0,cnt[i+1])}</small>`;x.setAttribute('aria-label',`${i+1}, kalan ${Math.max(0,cnt[i+1])}`)})}
-function drawLanes(){$('lanes').innerHTML=['m','o'].map(k=>`<div class="lane" id="L${k}"><div class="track"><span></span><div class="av"></div><svg class="tr" aria-hidden="true"><use href="#tree"/></svg></div><b></b><time></time></div>`).join('');lanes()}
+function drawLanes(){$('lanes').innerHTML=['m','o'].map(k=>`<div class="lane" id="L${k}"><div class="track"><span></span><div class="av"></div><svg class="tr" aria-hidden="true"><use href="#tree"/></svg></div><b></b></div>`).join('');lanes()}
 function lanes(){
   const G=S.G,T=total(),t=now();
-  const one=(k,nm,av,n,left,off)=>{const L=$('L'+k),q=s=>L.querySelector(s);q('span').textContent=nm;const a=q('.av');if(a.dataset.a!==String(av)){a.dataset.a=av;a.innerHTML=`<svg width="36" height="36" aria-hidden="true"><use href="#a${av}"/></svg>`}a.style.setProperty('--p',n/T);q('b').textContent=n+'/'+T;q('time').textContent=mmss(left);q('time').classList.toggle('low',left<3e4);L.classList.toggle('off',off);const z=(k==='m'?(G.ice||0):(G.zt||0)+ICE)-t;L.classList.toggle('frz',z>0);if(z>0)q('span').textContent='Dondu '+Math.ceil(z/1000)};
-  const cap=v=>Math.min(v,G.turn*1000);
-  one('m',(me.name||'Sen')+' (sen)',me.av,G.n,cap(G.dl-t),false);
-  one('o',opp?.name||'Rakip',opp?.av??1,oppIn()?opp.n:0,cap(oppIn()?oppDl-t:G.turn*1000),!oppOn());
+  const one=(k,nm,av,n,off)=>{const L=$('L'+k),q=s=>L.querySelector(s);q('span').textContent=nm;const a=q('.av');if(a.dataset.a!==String(av)){a.dataset.a=av;a.innerHTML=`<svg width="36" height="36" aria-hidden="true"><use href="#a${av}"/></svg>`}a.style.setProperty('--p',n/T);q('b').textContent=n+'/'+T;L.classList.toggle('off',off);const z=(k==='m'?(G.ice||0):(G.zt||0)+ICE)-t;L.classList.toggle('frz',z>0);if(z>0)q('span').textContent='Dondu '+Math.ceil(z/1000)};
+  const n0=[...G.p].filter(c=>c!=='0').length;
+  one('m',(me.name||'Sen')+' (sen)',me.av,G.n,false);
+  one('o',opp?.name||'Rakip',opp?.av??1,oppIn()?opp.n:n0,!oppOn());
 }
 function seg(id,items,cur,fn,dis){const f=$(id);let d=f.querySelector('div');if(!d){d=document.createElement('div');f.append(d)}
   const h=items.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${v===cur}" ${dis?'disabled':''}>${l}</button>`).join('');
@@ -233,7 +234,7 @@ function drawHome(){
   const d=()=>seg('hDiff',diffs,me.diff,v=>{me.diff=v;saveMe();d()});d();
   looks();
 }
-function openLobby(){show('lobby');drawLobby()}
+function openLobby(){if(view!=='lobby')S.rd=false;show('lobby');drawLobby();push()}
 function drawLobby(){
   const h=S.role==='h';$('share').hidden=!h||!!opp;$('lTitle').textContent=h?(opp?'Rakibin geldi!':'Oda hazır'):(opp?'Odadasın':'Ev sahibi aranıyor');
   $('lCode').textContent=S.code;
@@ -242,17 +243,17 @@ function drawLobby(){
   const html=`<div>${face(me.av)}${esc(me.name||'Sen')}</div><div class="${opp?'':'wait'}">${face(opp?opp.av:1)}${opp?esc(opp.name):'Bekleniyor…'}</div>`;
   if($('duo').dataset.h!==html){$('duo').dataset.h=html;$('duo').innerHTML=html}
   seg('lDiff',diffs,S.diff,v=>{S.diff=me.diff=v;saveMe();save();push();drawLobby()},!h);
-  seg('lTurn',TURN,S.turn,v=>{S.turn=v;save();push();drawLobby()},!h);
-  const b=$('bStart');b.disabled=!h||!oppOn();
-  b.textContent=h?(!opp?'Rakip bekleniyor':oppOn()?'Yarışı başlat':opp.name+' çevrimdışı'):opp?'Ev sahibi başlatacak':now()-joinAt>12000?'Oda bulunamadı. Ev sahibi oyunu açsın':'Bağlanılıyor…';
+  const b=$('bStart'),o=opp&&oppOn();b.disabled=!o||S.rd||kicking;
+  if(!kicking)b.textContent=!opp?(h?'Rakip bekleniyor':now()-joinAt>12000?'Oda bulunamadı. Ev sahibi oyunu açsın':'Bağlanılıyor…'):!o?opp.name+' çevrimdışı':S.rd?'Hazırsın, rakip bekleniyor…':'Kuralları okudum, hazırım';
+  $('rdy').textContent=!opp?'':(S.rd?'✅ Sen hazırsın':'⏳ Sen henüz onaylamadın')+' · '+(opp.rd?'✅ '+opp.name+' hazır':'⏳ '+opp.name+' kuralları okuyor');
 }
 function finishView(){show('end');drawEnd()}
 function drawEnd(){
   const G=S.G,o=oppIn()?opp:null,on=opp?.name||'Rakibin';if(!G)return;
   $('eTitle').textContent={win:'Kazandın!',loss:'Bu tur gitti',draw:G.why==='none'?'Oyun yarım kaldı':'Berabere!'}[G.res];
   $('eSub').textContent=G.why==='quit'?(G.res==='win'?on+' yarıştan çekildi.':'Yarıştan çekildin.'):G.why==='none'?'Bu oyun galibiyete sayılmadı.':G.res==='win'?'Ağaca ilk sen vardın.':G.res==='loss'?on+' ağaca önce vardı.':'Aynı anda bitirdiniz.';
-  const s=v=>v?(v/1000).toFixed(1).replace('.',',')+' sn':'–',avg=(n)=>n?s(G.el/n):'–';
-  const rows=[['Bulunan sayı',G.n+'/'+total(),o?o.n+'/'+total():'–'],['Hata',G.err,o?o.e:'–'],['Sayı başına ortalama',avg(G.n),o?avg(o.n):'–'],['En hızlı sayı',s(G.fast),o?s(o.fs):'–']];
+  const s=v=>v?(v/1000).toFixed(1).replace('.',',')+' sn':'–';
+  const rows=[['Dolu hücre',G.n+'/81',o?o.n+'/81':'–'],['Yanlış deneme',G.err,o?o.e:'–'],['En hızlı sayı',s(G.fast),o?s(o.fs):'–']];
   $('eTab').innerHTML=`<tr><th>${DIFF[G.diff]}<br>${mmss(G.el)}</th><th>${face(me.av)}${esc(me.name||'Sen')}</th><th>${face(opp?.av??1)}${esc(on)}</th></tr>`+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')+`<tr><td>Reverse</td><td colspan="2">${G.revs} kez açıldı</td></tr><tr><td>Rakibini dondurma</td><td colspan="2">${G.zs||0} kez</td></tr><tr><td>Çıkartma gönderme</td><td colspan="2">${G.ys||0} kez</td></tr>`;
   const w=S.want===G.gid,gone=!S.solo&&!oppOn();
   $('bAgain').disabled=w||gone;$('bAgain').textContent=gone?'Rakip odada değil':w?on+' bekleniyor…':opp?.w===G.gid?on+' rövanş istiyor. Kabul et':'Rövanş';
@@ -309,16 +310,15 @@ function tick(){
   if(S.solo)bot.tick();
   if(!live())return;
   const inRev=rev&&t-rev<REV;
-  if(!inRev)clocks();
+  if(!inRev){clocks();gift()}
   if(inRev)$('msg').textContent=`REVERSE! ${opp?.name||'Rakip'} ekranındasın: ${Math.ceil((REV-(t-rev))/1000)}`;
   else if(hadRev){$('bwrap').className='back';rev=0;drawBoard();say('Kendi ekranına döndün.')}
   hadRev=!!inRev;
   const il=(G.ice||0)-t,iced=il>0&&!inRev,I=$('ice');I.hidden=!iced;if(iced){const h=`Dondun!<b>${Math.ceil(il/1000)}</b>`;if(I.dataset.h!==h){I.dataset.h=h;I.innerHTML=h}}
-  const F=$('bFrz'),can=G.ch&&oppIn()&&oppOn()&&!oppIced();F.disabled=!can;F.classList.toggle('rdy',!!can);const hn=Math.min(hot().length,2),ft=G.ch?'Dondur!':`Dondur ${hn}/3`;if(F.textContent!==ft)F.textContent=ft;
-  const K=$('bStk'),kc=stkBtn();K.disabled=!kc;K.classList.toggle('rdy',!!kc);const kt=G.sk?'Çıkartma!':`Çıkartma ${hn}/3`;if(K.textContent!==kt)K.textContent=kt;if(!kc&&!$('pick').hidden)pickOpen(false);$('keys').classList.toggle('ice',iced);
+  const F=$('bFrz'),can=G.ch&&oppIn()&&oppOn()&&!oppIced();F.disabled=!can;F.classList.toggle('rdy',!!can);const ft=G.ch?'Dondur!':'Dondur';if(F.textContent!==ft)F.textContent=ft;
+  const K=$('bStk'),kc=stkBtn();K.disabled=!kc;K.classList.toggle('rdy',!!kc);const kt=G.sk?'Çıkartma!':'Çıkartma';if(K.textContent!==kt)K.textContent=kt;if(!kc&&!$('pick').hidden)pickOpen(false);$('keys').classList.toggle('ice',iced);
   if(!inRev){if(iced){$('msg').className='';$('msg').textContent=(opp?.name||'Rakibin')+' seni dondurdu!'}
-    else if(oppIn()&&G.n>opp.n&&G.dl-t<3e4){$('msg').className='rev';$('msg').textContent='Öndesin! Sayı bulamazsan reverse açılacak'}
-    else if(t>msgTill){$('msg').className='';$('msg').textContent=!oppIn()?'':G.n===opp.n?'Başa baş gidiyorsunuz':G.n>opp.n?`${G.n-opp.n} sayı öndesin`:`${opp.n-G.n} sayı geridesin`}}
+    else if(t>msgTill){$('msg').className='';$('msg').textContent=!oppIn()?'':G.n===opp.n?'Başa baş gidiyorsunuz':G.n>opp.n?`${G.n-opp.n} hücre öndesin`:`${opp.n-G.n} hücre geridesin`}}
   lanes();
 }
 setInterval(tick,200);
@@ -327,16 +327,16 @@ setInterval(tick,200);
 const named=()=>{me.name=$('name').value.trim().slice(0,14);if(!me.name){$('name').focus();$('lead').textContent='Önce adını yaz ki rakibin seni tanısın.';return false}saveMe();return true};
 let invite='';
 function setInvite(c){invite=c;$('invBox').hidden=!c;$('newBox').hidden=!!c;$('lead').textContent=c?'Bir yarışa davet edildin! Adını yaz, yarışçını seç.':'Aynı bulmaca, iki ekran. Ağaca ilk varan kazanır.'}
-const join=c=>enter({code:c,role:'g',id:rid(10),diff:1,turn:300,want:''});
-$('bNew').onclick=()=>named()&&enter({code:rid(5),role:'h',id:rid(10),diff:me.diff,turn:300,hid:'',want:''});
+const join=c=>enter({code:c,role:'g',id:rid(10),diff:1,want:''});
+$('bNew').onclick=()=>named()&&enter({code:rid(5),role:'h',id:rid(10),diff:me.diff,hid:'',want:''});
 $('fJoin').onsubmit=e=>{e.preventDefault();const c=$('code').value.trim().toLocaleUpperCase('en').replace(/[^A-Z0-9]/g,'');if(c.length!==5){$('lead').textContent='Oda kodu 5 karakter olmalı.';$('code').focus();return}if(named())join(c)};
 $('bInv').onclick=()=>named()&&join(invite);
 $('bNoInv').onclick=()=>{try{history.replaceState(null,'',link(''))}catch{}setInvite('')};
-$('bSolo').onclick=()=>{me.name=$('name').value.trim().slice(0,14);saveMe();S={solo:true,role:'h',id:'me',code:'',diff:me.diff,turn:300,chat:[],cs:0,cn:0};unread=0;netText();bot.f=0;bot.prev=0;bot.fs=0;startGame()};
+$('bSolo').onclick=()=>{me.name=$('name').value.trim().slice(0,14);saveMe();S={solo:true,role:'h',id:'me',code:'',diff:me.diff,chat:[],cs:0,cn:0};unread=0;netText();bot.f=0;bot.prev=0;bot.fs=0;startGame()};
 const openStats=()=>{backTo=view;drawStats();show('stats')};$('bStats').onclick=$('bES').onclick=openStats;
 $('bBack').onclick=()=>{if(view==='stats'){show(backTo);if(backTo==='end')drawEnd()}else if(live()&&!S.solo)ask('Yarıştan çıkarsan bu tur rakibine yazılır. Çıkılsın mı?',leave);else leave()};
 $('bQuit').onclick=()=>live()&&ask('Pes ediyor musun?',()=>{if(live()){S.G.quit=true;end('loss','quit')}});
-$('bStart').onclick=()=>{if(S.role==='h'&&oppOn()){$('bStart').disabled=true;$('bStart').textContent='Bulmaca hazırlanıyor…';setTimeout(startGame,30)}};
+$('bStart').onclick=()=>{if(!S||!opp||!oppOn())return;S.rd=true;save();push();drawLobby();if(S.role==='h'&&opp.rd)kick()};
 $('bAgain').onclick=()=>{if(S.solo){bot.f=0;bot.prev=0;bot.fs=0;startGame();return}S.want=S.G.gid;push();drawEnd();if(S.role==='h'&&opp?.w===S.G.gid)setTimeout(startGame,30)};
 $('bLobby').onclick=()=>{if(S.solo){leave();return}S.G=null;S.want='';save();push();openLobby()};
 $('bCopy').onclick=async()=>{const w=location.protocol.startsWith('http');try{await navigator.clipboard.writeText(w?link(S.code):S.code);$('bCopy').textContent='Kopyalandı'}catch{$('bCopy').textContent='Kopyalanamadı, kodu söyle'}};
