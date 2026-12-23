@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -69,17 +69,20 @@
       <li>İkiniz de aynı sudokuyu çözersiniz, önce bitiren kazanır.</li>
       <li>Her yeni sayı için süren var. Doğru sayı bulunca süre baştan başlar.</li>
       <li><b>Reverse:</b> Önde olan oyuncu süresini doldurursa ekranlar 3 saniyeliğine yer değiştirir. Rakibinin bulduklarını aklında tut!</li>
-      <li><b>Dondur:</b> 1 dakika içinde hatasız 3 sayı bulursan rakibini 15 saniye dondurma hakkı kazanırsın.</li></ul></details>
+      <li><b>Dondur:</b> Bir sayı bulduktan sonraki 30 saniye içinde 3 sayıya ulaşırsan rakibini 15 saniye dondurabilirsin.</li>
+      <li><b>Çıkartma:</b> 3 sayıyı 1 dakika içinde bulursan rakibinin ekranına 3 saniyelik dans eden kedi, geyik ya da gülen Noel Baba gönderebilirsin.</li>
+      <li>Yanlış sayı yazmak serbest, kimse uyarmaz. Bitirmek için hepsi doğru olmalı.</li></ul></details>
   </div>
 </section>
 
 <section id="game" hidden>
   <div id="lanes"></div>
-  <div id="bwrap"><div id="board" role="grid" aria-label="Sudoku tahtası"></div><div id="ice" hidden></div><div id="over" hidden></div></div>
+  <div id="bwrap"><div id="board" role="grid" aria-label="Sudoku tahtası"></div><div id="ice" hidden></div><div id="stk" hidden></div><div id="over" hidden></div></div>
   <div id="side">
     <p id="msg" role="status"></p>
     <div id="keys"></div>
-    <div id="tools"><button id="bNote" aria-pressed="false">Not: kapalı</button><button id="bDel">Notu sil</button><button id="bFrz" disabled>Dondur 0/3</button><button id="bQuit">Pes et</button></div>
+    <div id="tools"><button id="bNote" aria-pressed="false">Not</button><button id="bDel">Sil</button><button id="bFrz" disabled>Dondur 0/3</button><button id="bStk" disabled>Çıkartma 0/3</button><button id="bQuit">Pes et</button></div>
+    <div id="pick" hidden><h3>Rakibine ne gönderelim?</h3><div></div><button class="x" id="pX">Vazgeç</button></div>
   </div>
 </section>
 
@@ -105,8 +108,9 @@
 </aside>
 <div id="toast" aria-hidden="true"></div>
 <dialog id="dlg"><p id="dTxt"></p><div class="row2"><button id="dYes" class="btn main">Evet</button><button id="dNo" class="btn">Vazgeç</button></div></dialog>
-<script src="sudoku.js?v=4"></script>
-<script src="net.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="sudoku.js?v=5"></script>
+<script src="net.js?v=5"></script>
+<script src="stickers.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

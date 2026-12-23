@@ -117,3 +117,43 @@ dialog{border:0;border-radius:20px;padding:22px;max-width:340px;color:var(--cink
 @keyframes fly{0%{transform:scale(.3);opacity:0}15%{transform:scale(1.200);opacity:1}100%{transform:translate(var(--x),-70vh) rotate(var(--r));opacity:0}}
 @media(prefers-reduced-motion:reduce){.fly{display:none}*,*::before{animation:none!important;transition:none!important}#snow{display:none}}
 .stars{opacity:0}.night .stars{opacity:.9}
+/* çıkartmalar */
+.stk{display:block;width:100%;height:100%;overflow:visible;font-family:Fredoka,sans-serif}
+.stk *{transform-box:fill-box}
+.stk .all{transform-origin:50% 100%;animation:bop .5s ease-in-out infinite alternate}
+.stk .head{transform-origin:50% 90%;animation:nod .25s ease-in-out infinite alternate}
+.stk .armL{transform-origin:100% 50%;animation:waveL .25s ease-in-out infinite alternate}
+.stk .armR{transform-origin:0 50%;animation:waveR .25s ease-in-out infinite alternate}
+.stk .legL{transform-origin:50% 0;animation:kick .25s ease-in-out infinite alternate}
+.stk .legR{transform-origin:50% 0;animation:kick .25s ease-in-out infinite alternate-reverse}
+.stk .tail{transform-origin:0 100%;animation:nod .2s ease-in-out infinite alternate}
+.stk .nose{transform-origin:50% 50%;animation:blink .3s steps(2) infinite}
+.stk .notes text{font-size:34px;animation:float 1s ease-in-out infinite alternate}.stk .notes text+text{animation-delay:-.5s}
+.santa .all{animation:shake .12s linear infinite alternate}.santa .head{animation:nod .18s ease-in-out infinite alternate}
+.santa .armL,.santa .armR{animation:none}.santa .belly{transform-origin:50% 50%;animation:jig .18s ease-in-out infinite alternate}
+.santa .mouth{transform-origin:50% 0;animation:laugh .18s ease-in-out infinite alternate}
+.santa .tear{animation:drop .6s ease-in infinite}.santa .t2{animation-delay:-.3s}
+.santa .ho text{animation:pop .6s ease-in-out infinite alternate}.santa .ho text:nth-child(2){animation-delay:-.2s}.santa .ho text:nth-child(3){animation-delay:-.4s}
+@keyframes bop{from{transform:translateY(0) rotate(-7deg)}to{transform:translateY(-8px) rotate(7deg)}}
+@keyframes nod{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+@keyframes waveL{from{transform:rotate(-45deg)}to{transform:rotate(35deg)}}
+@keyframes waveR{from{transform:rotate(45deg)}to{transform:rotate(-35deg)}}
+@keyframes kick{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes blink{50%{opacity:.45}}
+@keyframes float{from{transform:translateY(0) rotate(-12deg)}to{transform:translateY(-16px) rotate(12deg)}}
+@keyframes shake{from{transform:rotate(-4deg) translateX(-2px)}to{transform:rotate(4deg) translateX(2px)}}
+@keyframes jig{from{transform:scale(1,1)}to{transform:scale(1.05,.95)}}
+@keyframes laugh{from{transform:scaleY(.5)}to{transform:scaleY(1.15)}}
+@keyframes drop{from{transform:translate(0,0);opacity:1}to{transform:translate(0,26px);opacity:0}}
+@keyframes pop{from{transform:scale(.8)}to{transform:scale(1.15)}}
+#stk{position:absolute;inset:9px;z-index:6;pointer-events:none;display:grid;grid-template-rows:1fr auto;justify-items:center;padding:6% 8% 4%;border-radius:8px;background:radial-gradient(circle,#fff8 30%,#fff0 70%);animation:stkIn .35s cubic-bezier(.3,1.6,.5,1)}
+#stk p{margin:0;background:var(--deep);color:var(--snow);border-radius:12px;padding:4px 12px;font:700 17px Fredoka,sans-serif;text-align:center}
+#stk .stk{max-height:100%;width:auto;aspect-ratio:200/215;min-height:0}
+@keyframes stkIn{from{transform:scale(.2) rotate(-20deg);opacity:0}}
+#pick{position:fixed;z-index:20;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));translate:-50% 0;width:min(94vw,420px);background:var(--card);color:var(--cink);border-radius:18px;padding:12px;box-shadow:0 10px 40px #0007}
+#pick h3{margin:0 0 8px;font:600 18px Fredoka,sans-serif;text-align:center}
+#pick div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#pick button{display:grid;gap:2px;padding:6px 4px;font-size:13px;background:var(--soft);color:var(--cink)}#pick button svg{height:96px}
+#pick .x{width:100%;margin-top:8px;background:var(--btn);font-size:15px}
+#tools{grid-template-columns:.8fr .7fr 1.200fr 1.300fr .8fr}#tools button{font-size:14px}
+#tools #bStk.rdy{background:#ffd84d;box-shadow:0 0 0 3px #fff,0 0 16px #ffd84d}
