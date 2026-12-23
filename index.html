@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Yılbaşı Sudoku Yarışı</title>
 <meta name="description" content="İki kişilik online sudoku yarışı: aynı bulmaca, iki ekran, tek kazanan.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#a8182f">
 <meta property="og:title" content="Yılbaşı Sudoku Yarışı">
 <meta property="og:description" content="Sudoku yarışına davetlisin! Aynı bulmaca, ilk bitiren kazanır.">
@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -21,6 +21,7 @@
 <symbol id="a2" viewBox="0 0 48 48"><path d="M7 30L1 23M41 30l6-7" stroke="#7a4a21" stroke-width="2.500" stroke-linecap="round"/><circle cx="24" cy="34" r="13" fill="#fff"/><path d="M33 25a13 13 0 01-15 21 13 13 0 0015-21z" fill="#d5e3ee"/><circle cx="24" cy="19" r="10" fill="#fff"/><path d="M15 26q9 5 18 0l1 4q-10 5-20 0z" fill="#12805a"/><path d="M28 29l5 9-5 1-3-9z" fill="#0c6245"/><circle cx="20.500" cy="17" r="1.800" fill="#222"/><circle cx="28" cy="17" r="1.800" fill="#222"/><path d="M24 20l10 2.500L24 23z" fill="#f2842e"/><rect x="13" y="9.500" width="22" height="3.500" rx="1.500" fill="#35202a"/><rect x="17" y="1" width="14" height="10" rx="1.500" fill="#35202a"/><rect x="17" y="7" width="14" height="3" fill="#e0243f"/><circle cx="24" cy="36" r="1.500" fill="#222"/><circle cx="24" cy="41" r="1.500" fill="#222"/></symbol>
 <symbol id="a3" viewBox="0 0 48 48"><path d="M24 3a11 11 0 019 17c4 0 11-2 11 4s-6 6-10 6c1 5 6 8 4 13s-9 3-14-4c-5 7-12 9-14 4s3-8 4-13c-4 0-10 0-10-6s7-4 11-4a11 11 0 019-17z" fill="#bd7438"/><path d="M5 23q3 2 3 6M43 23q-3 2-3 6M11 41q4-1 6 4M37 41q-4-1-6 4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="12" r="2" fill="#3a1b08"/><circle cx="28" cy="12" r="2" fill="#3a1b08"/><path d="M19 16.500q5 4 10 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M24 23l-6-3v6zM24 23l6-3v6z" fill="#e0243f"/><circle cx="24" cy="30" r="1.800" fill="#12805a"/><circle cx="24" cy="35" r="1.800" fill="#12805a"/></symbol>
 <symbol id="tree" viewBox="0 0 48 60"><rect x="20" y="50" width="8" height="10" fill="#6b3f1f"/><path d="M24 6l13 18h-6l11 15h-7l9 13H4l9-13H6l11-15h-6z" fill="#12805a"/><path d="M24 6l13 18h-6l11 15h-7l9 13H26z" fill="#0c6245"/><path d="M24 0l2 4.500 5 .5-3.700 3.300L28.500 13 24 10.500 19.500 13l1.200-4.700L17 5l5-.5z" fill="#ffd84d"/><circle cx="20" cy="25" r="2.500" fill="#ff5a6e"/><circle cx="29" cy="34" r="2.500" fill="#ffd84d"/><circle cx="16" cy="39" r="2.500" fill="#fff"/><circle cx="24" cy="46" r="2.500" fill="#ff5a6e"/></symbol>
+<symbol id="babun" viewBox="0 0 48 48"><path d="M24 2c12 0 20 7 21 18 1 9-2 14-8 18l-6-6H17l-6 6C5 34 2 29 3 20 4 9 12 2 24 2z" fill="#7b5a34"/><path d="M24 2c-3 3-3 6 0 9 3-3 3-6 0-9zM10 8q1 5 5 7M38 8q-1 5-5 7M4 20q4 1 6 5M44 20q-4 1-6 5" stroke="#5a3e20" stroke-width="2" fill="none"/><circle cx="7" cy="21" r="4.500" fill="#e2a98a"/><circle cx="41" cy="21" r="4.500" fill="#e2a98a"/><path d="M12 19c0-6 5-8 12-8s12 2 12 8c0 5-2 6-2 12 0 9-4 15-10 15s-10-6-10-15c0-6-2-7-2-12z" fill="#e8b394"/><path d="M13 15q5-4 10 1M35 15q-5-4-10 1" stroke="#5a3e20" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M15 25q5 3 5 12-4 0-5-5zM33 25q-5 3-5 12 4 0 5-5z" fill="#4c8fe0"/><path d="M16.500 27l2.500 8M31.500 27L29 35" stroke="#2f69b5" stroke-width="1.200"/><path d="M22 21h4l2 13a4 4 0 01-8 0z" fill="#e0243f"/><circle cx="22.500" cy="35" r="1" fill="#5a0d18"/><circle cx="25.500" cy="35" r="1" fill="#5a0d18"/><circle cx="18" cy="20" r="3" fill="#fff"/><circle cx="30" cy="20" r="3" fill="#fff"/><circle cx="18.600" cy="20.500" r="1.600" fill="#2b1206"/><circle cx="29.400" cy="20.500" r="1.600" fill="#2b1206"/><path d="M17 39q7 6 14 0-1 6-7 6t-7-6z" fill="#7d0f22"/><path d="M19 40.400l1.500 2.600 1.500-1.800zM29 40.400L27.500 43 26 41.200z" fill="#fff"/></symbol>
 </defs></svg>
 <svg id="scene" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
 <div id="snow" aria-hidden="true"></div>
@@ -28,7 +29,9 @@
 <header>
   <button id="bBack" class="ghost" hidden>Çık</button>
   <span id="net" role="status"></span>
-  <button id="bSnd" class="ghost" aria-pressed="true">Ses açık</button>
+  <button id="bChat" class="ghost ic" aria-label="Sohbet" aria-expanded="false" hidden><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 012 2v9a2 2 0 01-2 2h-8l-5 4v-4H4a2 2 0 01-2-2V6a2 2 0 012-2z"/></svg><b id="cN" hidden></b></button>
+  <button id="bNight" class="ghost ic"></button>
+  <button id="bSnd" class="ghost ic"></button>
 </header>
 
 <main>
@@ -66,17 +69,17 @@
       <li>İkiniz de aynı sudokuyu çözersiniz, önce bitiren kazanır.</li>
       <li>Her yeni sayı için süren var. Doğru sayı bulunca süre baştan başlar.</li>
       <li><b>Reverse:</b> Önde olan oyuncu süresini doldurursa ekranlar 3 saniyeliğine yer değiştirir. Rakibinin bulduklarını aklında tut!</li>
-      <li>Yanlış sayı yazarsan 5 saniye buz tutarsın.</li></ul></details>
+      <li><b>Dondur:</b> 1 dakika içinde hatasız 3 sayı bulursan rakibini 15 saniye dondurma hakkı kazanırsın.</li></ul></details>
   </div>
 </section>
 
 <section id="game" hidden>
   <div id="lanes"></div>
-  <div id="bwrap"><div id="board" role="grid" aria-label="Sudoku tahtası"></div><div id="over" hidden></div></div>
+  <div id="bwrap"><div id="board" role="grid" aria-label="Sudoku tahtası"></div><div id="ice" hidden></div><div id="over" hidden></div></div>
   <div id="side">
     <p id="msg" role="status"></p>
     <div id="keys"></div>
-    <div id="tools"><button id="bNote" aria-pressed="false">Not: kapalı</button><button id="bDel">Notu sil</button><button id="bQuit">Pes et</button></div>
+    <div id="tools"><button id="bNote" aria-pressed="false">Not: kapalı</button><button id="bDel">Notu sil</button><button id="bFrz" disabled>Dondur 0/3</button><button id="bQuit">Pes et</button></div>
   </div>
 </section>
 
@@ -94,9 +97,16 @@
 </section>
 </main>
 
+<aside id="chat" hidden aria-label="Sohbet">
+  <div id="cHead"><b>Sohbet</b><button id="cX" aria-label="Sohbeti kapat">Kapat</button></div>
+  <div id="cLog" role="log"></div>
+  <div id="cSay" class="strip"></div><div id="cEmo"></div>
+  <form id="cF"><input id="cIn" maxlength="120" autocomplete="off" enterkeyhint="send" aria-label="Mesaj" placeholder="Mesaj yaz"><button class="green">Gönder</button></form>
+</aside>
+<div id="toast" aria-hidden="true"></div>
 <dialog id="dlg"><p id="dTxt"></p><div class="row2"><button id="dYes" class="btn main">Evet</button><button id="dNo" class="btn">Vazgeç</button></div></dialog>
-<script src="sudoku.js"></script>
-<script src="net.js"></script>
-<script src="app.js"></script>
+<script src="sudoku.js?v=2"></script>
+<script src="net.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

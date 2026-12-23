@@ -4,4 +4,4 @@
 - `sudoku.js` bulmaca üretici ve zorluk ölçer
 - `net.js` iki cihazı buluşturan MQTT katmanı (herkese açık aktarıcılar)
 - `app.js` oyun kuralları, ekranlar, istatistik
-- Reverse süresi, buz cezası: `app.js` başındaki `REV`, `ICE`
+- Reverse ve dondurma süreleri: `app.js` başındaki `REV`, `ICE`, `HOT`
