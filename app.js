@@ -135,7 +135,7 @@ function play(d){
   const G=S?.G;if(!G||blocked()||sel<0||G.b[sel]||+G.p[sel])return;
   if(noteOn){G.notes[sel]^=1<<d;drawBoard();save();return}
   if(sol[sel]!==d){
-    G.err++;G.hits=[];sfx.bad();drawBoard();const c=$('board').children[sel];c.textContent=d;c.classList.add('bad');setTimeout(()=>view==='game'&&drawBoard(),700);say('Yanlış, bir daha düşün','',2000);save();push();return}
+    G.err++;save();push();return}   // yanlış sayı: ekranda hiçbir şey olmaz, sadece istatistiğe yazılır
   const t=now()-G.last;G.b[sel]=d;G.n++;G.notes[sel]=0;for(const j of Sudoku.peers[sel])G.notes[j]&=~(1<<d);
   G.fast=G.fast?Math.min(G.fast,t):t;G.last=now();G.seq++;heat();G.dl=now()+G.turn*1000;
   if(G.n===total())G.fin=now()-G.st;
